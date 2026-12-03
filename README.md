@@ -1,25 +1,22 @@
-# GramConnect PWA
+# GramConnect Functional PWA
 
-A responsive installable web app built with React, Vite, Firebase Firestore and PWA support.
+This update adds phone OTP sign-in, live service-specific updates, an admin publishing panel, and citizen service requests.
 
-## Run locally
-1. Install Node.js LTS.
-2. Extract this folder.
-3. Open the folder in VS Code.
-4. In Terminal run:
-   ```bash
-   npm install
-   npm run dev
-   ```
+## Deploy
+Upload the **contents** of this folder to the existing GitHub `GramConnect` repository, replacing the matching files and keeping the `src` folder structure. Do not upload this folder nested inside another folder.
+Vercel settings: Framework `Vite`, Build `npm run build`, Output `dist`, Install `npm install`.
 
-## Deploy to Vercel
-1. Upload this project to a GitHub repository.
-2. In Vercel choose **Add New → Project** and import that repository.
-3. Framework preset: **Vite**. Build command: `npm run build`. Output directory: `dist`.
-4. Deploy. Open the generated HTTPS link on Android Chrome.
-5. Use Chrome menu → **Install app** or **Add to Home screen**.
+## Firebase setup required before testing
+1. Firebase Console → Authentication → Sign-in method → enable **Phone**.
+2. Authentication → Settings → Authorized domains: add your exact `*.vercel.app` project domain.
+3. Firestore Database → Rules: publish the rules in `firestore/rules.txt`.
+4. Sign in once with each administrator's phone number. In Firestore, create/update `users/{that user's Firebase Auth UID}` with `{ role: "admin" }` for the owner or `{ role: "panchayat" }` for a village administrator. Do this only from the Firebase Console. Never let citizens set their own role.
+5. Citizens can sign in by OTP, see live service updates, and submit requests. Only authorized admin/panchayat accounts can publish updates.
 
-## Firebase
-The app connects to the existing GramConnect Firebase project and reads the `announcements` collection ordered by `createdAt` descending.
+## Collections
+- `users/{uid}`: account profile and role
+- `serviceUpdates/{id}`: title, message, category, author, createdAt
+- `complaints/{id}`: userId, phone, category, message, status, createdAt
 
-Important: the existing Firestore test-mode rules are temporary and too permissive for a public launch. Before real users use the app, configure authentication and restrictive Firestore Security Rules. Do not store private or sensitive information while test rules are open.
+## Important
+Phone OTP uses Firebase's reCAPTCHA verifier. Firebase may require billing/quotas or test phone numbers depending on project settings and usage. Firestore rules must be published before real use. This is a starter implementation; test login, posting, and requests with test accounts before sharing publicly.
