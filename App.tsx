@@ -116,12 +116,51 @@ export default function App(){
       <div className="top-actions">{installPrompt&&<button className="install-btn" onClick={install}>Install App</button>}<span className="signed-user">{user.phoneNumber}</span><button className="menu-btn" aria-label="Sign out" onClick={()=>signOut(auth)}><LogOut/></button></div>
     </header>
     {notice&&<div className="notice-bar" onClick={()=>setNotice('')}>{notice} ×</div>}
-    <main>
-      {tab==='Home'&&<><section className="hero"><div className="hero-copy"><div className="eyebrow">ONE COMMUNITY. ONE CONNECTION.</div><h1>Your Village,<br/><em>At Your Fingertips.</em></h1><p>Verified village updates, essential services and community support — all in one place.</p><div className="hero-buttons"><button className="primary-btn" onClick={()=>setTab('Explore')}>Explore Services <ArrowRight size={17}/></button>{installPrompt&&<button className="secondary-btn" onClick={install}>Install App</button>}</div><div className="hero-note"><ShieldCheck size={16}/> Signed in securely</div></div><div className="hero-art"><div className="sun"></div><div className="hill hill-back"></div><div className="hill hill-front"></div><div className="village-card"><div className="house">⌂</div><div><b>One connected village</b><small>Updates • Services • Community</small></div></div></div></section>
-      <section className="section"><div className="section-heading"><div><span className="eyebrow">STAY INFORMED</span><h2>Latest Village Updates</h2><p>Live updates posted by authorized administrators</p></div><button className="text-btn" onClick={()=>setTab('Explore')}>View all <ArrowRight size={16}/></button></div><UpdateList items={updates.slice(0,4)} onSelect={u=>{const s=services.find(x=>x.category===u.category);setSelected(s||null);setTab('Explore')}}/></section></>}
-      {tab==='Explore'&&<section className="explore-page">{selected?<><button className="text-btn back-link" onClick={()=>setSelected(null)}><ArrowLeft size={16}/> All services</button><div className="page-intro"><span className="eyebrow">SERVICE UPDATES</span><h1>{selected.title}</h1><p>{selected.description}</p></div><UpdateList items={filtered}/>{isAdmin&&<button className="primary-btn" onClick={()=>{setCategory(selected.category);setTab('Admin')}}><PlusCircle size={17}/> Post {selected.title} update</button>}</>:<><div className="page-intro"><span className="eyebrow">DISCOVER YOUR VILLAGE</span><h1>Explore Services</h1><p>Select a service to see its latest live updates.</p></div><div className="search-wrap"><Search size={19}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search village services…"/></div><div className="service-grid">{visibleServices.map(s=>{const Icon=s.icon;const count=updates.filter(u=>u.category===s.category).length;return <button className="service-card service-button" key={s.title} onClick={()=>setSelected(s)}><div className={`service-icon ${s.color}`}><Icon size={25}/></div><h3>{s.title}</h3><p>{s.description}</p><span className="service-more">{count} updates <ArrowRight size={14}/></span></button>})}</div></>}</section>}
-      {tab==='Complaints'&&<section className="section panel-page"><div className="page-intro"><span className="eyebrow">COMMUNITY SUPPORT</span><h1>My Requests</h1><p>Submit a service request and track its status.</p></div><div className="form-card"><label>Service</label><select value={complaintCategory} onChange={e=>setComplaintCategory(e.target.value)}>{services.map(s=><option key={s.title}>{s.category}</option>)}</select><label>Describe your request</label><textarea value={complaintText} onChange={e=>setComplaintText(e.target.value)} placeholder="Write your issue or request…" rows={4}/><button className="primary-btn" onClick={submitComplaint}><Send size={16}/> Submit request</button></div><h2>Your submissions</h2>{complaints.map(c=><article className="announcement" key={c.id}><div className="announcement-icon"><ClipboardList/></div><div className="announcement-body"><span className="tag">{c.category} • {c.status}</span><p>{c.message}</p><small>{fmt(c.createdAt)}</small></div></article>)}{!complaints.length&&<p>No requests submitted yet.</p>}</section>}
-      {tab==='Admin'&&<section className="section panel-page"><div className="page-intro"><span className="eyebrow">AUTHORIZED ACCESS</span><h1>Admin Panel</h1><p>Publish live service updates for the village.</p></div>{isAdmin?<div className="form-card"><label>Service category</label><select value={category} onChange={e=>setCategory(e.target.value)}>{services.map(s=><option key={s.title}>{s.category}</option>)}</select><label>Update title</label><input value={title} onChange={e=>setTitle(e.target.value)} placeholder="e.g. Electricity supply interruption"/><label>Details</label><textarea rows={5} value={message} onChange={e=>setMessage(e.target.value)} placeholder="Add date, affected area, expected restoration time and other details…"/><button className="primary-btn" onClick={publish}><Send size={16}/> Publish update</button></div>:<div className="empty-state"><ShieldCheck/><b>Admin access required</b><span>Your account must be authorized by the project owner.</span></div>}</section>}
+    <main>{tab==='Admin'&&<section className="section panel-page">
+  <div className="page-intro">
+    <span className="eyebrow">AUTHORIZED ACCESS</span>
+    <h1>Admin Panel</h1>
+    <p>Publish live service updates and manage citizen requests.</p>
+  </div>
+
+  {isAdmin ? <>
+    <div className="form-card">
+      <label>Service category</label>
+      <select value={category} onChange={e=>setCategory(e.target.value)}>
+        {services.map(s=><option key={s.title}>{s.category}</option>)}
+      </select>
+
+      <label>Update title</label>
+      <input value={title} onChange={e=>setTitle(e.target.value)} placeholder="e.g. Electricity supply interruption"/>
+
+      <label>Details</label>
+      <textarea rows={5} value={message} onChange={e=>setMessage(e.target.value)} placeholder="Add date, affected area, expected restoration time and other details…"/>
+
+      <button className="primary-btn" onClick={publish}>
+        <Send size={16}/> Publish update
+      </button>
+    </div>
+
+    <div className="section-heading">
+      <h2>All Citizen Complaints</h2>
+    </div>
+
+    {complaints.map(c=><article className="announcement" key={c.id}>
+      <div className="announcement-icon"><ClipboardList/></div>
+      <div className="announcement-body">
+        <span className="tag">{c.category} • {c.status||'Pending'}</span>
+        <p>{c.message}</p>
+        <small>{fmt(c.createdAt)}</small>
+      </div>
+    </article>)}
+
+    {!complaints.length&&<p>No citizen complaints yet.</p>}
+  </> : <div className="empty-state">
+    <ShieldCheck/>
+    <b>Admin access required</b>
+    <span>Your account must be authorized by the project owner.</span>
+  </div>}
+</section>}
     </main>
     <footer><div className="footer-brand"><span className="brand-mark"><Leaf size={20}/></span><b>GramConnect</b></div><p>Connecting people. Empowering villages.</p><small>MADE FOR THE COMMUNITY ♥</small></footer>
     <div className="mobile-bottom"><button className={tab==='Home'?'bottom-active':''} onClick={()=>{setTab('Home');setSelected(null)}}><Home size={19}/>Home</button><button className={tab==='Explore'?'bottom-active':''} onClick={()=>{setTab('Explore');setSelected(null)}}><Search size={19}/>Explore</button><button className={tab==='Complaints'?'bottom-active':''} onClick={()=>setTab('Complaints')}><ClipboardList size={19}/>Requests</button>{isAdmin&&<button className={tab==='Admin'?'bottom-active':''} onClick={()=>setTab('Admin')}><ShieldCheck size={19}/>Admin</button>}</div>
