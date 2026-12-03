@@ -62,10 +62,19 @@ export default function App(){
     return onSnapshot(q,s=>setUpdates(s.docs.map(d=>({id:d.id,...d.data()} as Update))),e=>console.error(e))
   },[])
   useEffect(()=>{
-    if(!user)return
-    const q=query(collection(db,'complaints'),where('userId','==',user.uid),orderBy('createdAt','desc'))
-    return onSnapshot(q,s=>setComplaints(s.docs.map(d=>({id:d.id,...d.data()}))),e=>console.error(e))
-  },[user])
+  if(!user)return
+
+  const admin = role === 'admin' || role === 'panchayat'
+
+  const q = admin
+    ? query(collection(db,'complaints'),orderBy('createdAt','desc'))
+    : query(collection(db,'complaints'),where('userId','==',user.uid),orderBy('createdAt','desc'))
+
+  return onSnapshot(q,s=>{
+    setComplaints(s.docs.map(d=>({id:d.id,...d.data()})))
+  },e=>console.error(e))
+
+},[user,role])
   useEffect(()=>{
     const h=(e:Event)=>{e.preventDefault();setInstallPrompt(e)}
     window.addEventListener('beforeinstallprompt',h);return()=>window.removeEventListener('beforeinstallprompt',h)
