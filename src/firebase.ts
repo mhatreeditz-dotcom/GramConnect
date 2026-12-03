@@ -1,8 +1,7 @@
 import { initializeApp } from 'firebase/app'
 import { getFirestore } from 'firebase/firestore'
+import { getAuth } from 'firebase/auth'
 
-// Uses the Firebase project details previously shared for GramConnect.
-// Keep Firestore Security Rules enabled and secure before public launch.
 const firebaseConfig = {
   apiKey: "AIzaSyDbyBk3CXDbJ3UezWcp6KvuZBkV4CeNtlM",
   authDomain: "gramconnect-aa6c2.firebaseapp.com",
@@ -15,3 +14,4 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig)
 export const db = getFirestore(app)
+export const auth = getAuth(app)
